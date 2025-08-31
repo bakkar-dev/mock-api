@@ -1,0 +1,282 @@
+{
+    "mockApi": {
+      "baseUrl": "https://your-api-domain.com/api/widget",
+      "authentication": {
+        "type": "API Key",
+        "header": "X-API-Key",
+        "description": "Each chatbot gets a unique API key for widget integration"
+      },
+      "endpoints": {
+        "initialize": {
+          "method": "POST",
+          "url": "/initialize",
+          "description": "Initialize a chat session for a website visitor",
+          "request": {
+            "chatbotId": "string",
+            "visitorId": "string (optional - auto-generated if not provided)",
+            "visitorInfo": {
+              "name": "string (optional)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "pageUrl": "string (optional)",
+              "userAgent": "string (optional)",
+              "referrer": "string (optional)"
+            },
+            "customData": "object (optional - any additional data)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "sessionId": "widget_session_123456789",
+              "chatbotId": "test-agent-1734000000000",
+              "visitorId": "visitor_987654321",
+              "chatbotInfo": {
+                "name": "Customer Support AI",
+                "description": "AI assistant for customer support",
+                "avatar": "https://example.com/avatar.png",
+                "welcomeMessage": "Hello! How can I help you today?",
+                "theme": {
+                  "primaryColor": "#1976d2",
+                  "secondaryColor": "#f5f5f5",
+                  "textColor": "#333333",
+                  "fontFamily": "Arial, sans-serif"
+                }
+              },
+              "sessionExpiry": "2025-01-15T11:00:00.000Z",
+              "message": "Chat session initialized successfully"
+            }
+          }
+        },
+        "sendMessage": {
+          "method": "POST",
+          "url": "/chat",
+          "description": "Send a message and get AI response",
+          "request": {
+            "sessionId": "string",
+            "message": "string",
+            "messageType": "text (default) | image | file",
+            "attachments": [
+              {
+                "type": "image | file",
+                "url": "string",
+                "name": "string",
+                "size": "number (bytes)"
+              }
+            ]
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "sessionId": "widget_session_123456789",
+              "messageId": "msg_987654321",
+              "response": {
+                "text": "I understand your question about our product. Let me help you with that...",
+                "type": "text | action | quick_replies",
+                "actions": [
+                  {
+                    "type": "button",
+                    "text": "View Product Details",
+                    "action": "open_url",
+                    "url": "https://example.com/product"
+                  },
+                  {
+                    "type": "button", 
+                    "text": "Contact Sales",
+                    "action": "trigger_action",
+                    "actionId": "contact_sales"
+                  }
+                ],
+                "quickReplies": [
+                  "Product Information",
+                  "Pricing",
+                  "Support"
+                ]
+              },
+              "timestamp": "2025-01-15T10:30:00.000Z",
+              "typingIndicator": false
+            }
+          }
+        },
+        "getHistory": {
+          "method": "GET",
+          "url": "/chat/history",
+          "description": "Get chat history for a session",
+          "request": {
+            "sessionId": "string",
+            "limit": "number (optional, default: 50)",
+            "before": "string (optional, message ID for pagination)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "sessionId": "widget_session_123456789",
+              "messages": [
+                {
+                  "id": "msg_123456789",
+                  "type": "user | bot",
+                  "content": "Hello, I need help with my order",
+                  "timestamp": "2025-01-15T10:25:00.000Z",
+                  "attachments": []
+                },
+                {
+                  "id": "msg_987654321", 
+                  "type": "bot",
+                  "content": "I'd be happy to help you with your order. Can you provide your order number?",
+                  "timestamp": "2025-01-15T10:25:30.000Z",
+                  "actions": [
+                    {
+                      "type": "button",
+                      "text": "Track Order",
+                      "action": "open_url",
+                      "url": "https://example.com/track"
+                    }
+                  ]
+                }
+              ],
+              "hasMore": false,
+              "totalCount": 2
+            }
+          }
+        },
+        "endSession": {
+          "method": "POST",
+          "url": "/session/end",
+          "description": "End a chat session",
+          "request": {
+            "sessionId": "string",
+            "reason": "string (optional - user_closed | timeout | error)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "sessionId": "widget_session_123456789",
+              "endedAt": "2025-01-15T11:00:00.000Z",
+              "totalMessages": 15,
+              "sessionDuration": 3600,
+              "message": "Session ended successfully"
+            }
+          }
+        },
+        "typingIndicator": {
+          "method": "POST",
+          "url": "/typing",
+          "description": "Send typing indicator",
+          "request": {
+            "sessionId": "string",
+            "isTyping": "boolean"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "sessionId": "widget_session_123456789",
+              "isTyping": true,
+              "timestamp": "2025-01-15T10:30:00.000Z"
+            }
+          }
+        },
+        "uploadFile": {
+          "method": "POST",
+          "url": "/upload",
+          "description": "Upload file/image for chat",
+          "request": {
+            "sessionId": "string",
+            "file": "multipart/form-data",
+            "type": "image | document | other"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "fileId": "file_123456789",
+              "fileName": "screenshot.png",
+              "fileUrl": "https://example.com/uploads/file_123456789.png",
+              "fileSize": 1024000,
+              "fileType": "image/png",
+              "uploadedAt": "2025-01-15T10:30:00.000Z"
+            }
+          }
+        },
+        "rateMessage": {
+          "method": "POST",
+          "url": "/rate",
+          "description": "Rate a bot response",
+          "request": {
+            "sessionId": "string",
+            "messageId": "string",
+            "rating": "number (1-5)",
+            "feedback": "string (optional)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "messageId": "msg_987654321",
+              "rating": 5,
+              "feedback": "Very helpful response!",
+              "ratedAt": "2025-01-15T10:30:00.000Z",
+              "message": "Thank you for your feedback!"
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "sessionEvents": {
+          "url": "https://your-webhook-url.com/webhook/session-events",
+          "events": [
+            "session_started",
+            "session_ended", 
+            "message_sent",
+            "message_received",
+            "file_uploaded",
+            "rating_submitted"
+          ],
+          "payload": {
+            "event": "session_started",
+            "sessionId": "widget_session_123456789",
+            "chatbotId": "test-agent-1734000000000",
+            "visitorId": "visitor_987654321",
+            "timestamp": "2025-01-15T10:00:00.000Z",
+            "data": "object (event-specific data)"
+          }
+        }
+      },
+      "errorResponses": {
+        "400": {
+          "success": false,
+          "error": "Bad Request",
+          "details": "Validation error description"
+        },
+        "401": {
+          "success": false,
+          "error": "Unauthorized",
+          "details": "Invalid or missing API key"
+        },
+        "404": {
+          "success": false,
+          "error": "Not Found",
+          "details": "Session or chatbot not found"
+        },
+        "429": {
+          "success": false,
+          "error": "Rate Limited",
+          "details": "Too many requests. Please try again later."
+        },
+        "500": {
+          "success": false,
+          "error": "Internal Server Error",
+          "details": "Something went wrong on our end"
+        }
+      },
+      "rateLimits": {
+        "requests": "100 per minute per session",
+        "fileUploads": "10 per hour per session",
+        "sessions": "1000 per day per chatbot"
+      },
+      "security": {
+        "apiKeyFormat": "widget_key_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "sessionExpiry": "24 hours",
+        "fileUploadLimits": {
+          "maxSize": "10MB",
+          "allowedTypes": ["image/*", "application/pdf", "text/*"]
+        }
+      }
+    }
+  }

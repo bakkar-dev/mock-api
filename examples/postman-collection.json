@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "Mock Widget API",
+    "description": "Collection for testing the Mock Widget API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "widget_key_test123",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "x-api-key",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Initialize Chat Session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"chatbotId\": \"test_bot\",\n  \"visitorId\": \"visitor_123\",\n  \"visitorInfo\": {\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"phone\": \"+1234567890\"\n  },\n  \"customData\": {\n    \"source\": \"website\",\n    \"page\": \"/contact\",\n    \"referrer\": \"google.com\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/widget/initialize",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "widget", "initialize"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const response = pm.response.json();",
+              "    if (response.data && response.data.sessionId) {",
+              "        pm.collectionVariables.set('sessionId', response.data.sessionId);",
+              "        console.log('Session ID saved:', response.data.sessionId);",
+              "    }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"message\": \"Hello, I need help with my order\",\n  \"messageType\": \"text\",\n  \"attachments\": []\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/widget/chat",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "widget", "chat"]
+        }
+      }
+    },
+    {
+      "name": "Get Chat History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/widget/chat/history?sessionId={{sessionId}}&limit=50",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "widget", "chat", "history"],
+          "query": [
+            {
+              "key": "sessionId",
+              "value": "{{sessionId}}"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "End Session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"reason\": \"user_closed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/widget/session/end",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "widget", "session", "end"]
+        }
+      }
+    }
+  ]
+}
